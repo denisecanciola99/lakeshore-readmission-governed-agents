@@ -40,6 +40,14 @@ def short(obj, n=110):
 def ask_human(name, args):
     """Approval at the terminal. The human sees exactly what would happen."""
     print(f"        HUMAN  approval needed for {name}({json.dumps(args)})")
+    # --- Team 3 approval brief: show the clinician what they need to decide
+    from agent import tools as _T
+    if "approval_brief" in _T.TOOLS and args.get("record_id"):
+        b = _T.TOOLS["approval_brief"]["fn"](args.get("member"), args["record_id"])
+        if "error" not in b:
+            print(f"        BRIEF  {b['record_id']} at {b['member']}: probability {b['probability']} ({b['band']}); top drivers {', '.join(map(str, b['top_drivers']))}")
+            print(f"        BRIEF  recommended {b['recommended_action']}: {b['reason']}" + (f"; also {', '.join(b['also_consider'])}" if b['also_consider'] else ""))
+            print(f"        BRIEF  model accuracy {b['model_accuracy']} (policy floor {b['policy_floor']}), gate {b['gate']}; never for: {b['prohibited_uses']}")
     while True:
         ans = input("        approve? [y/n] ").strip().lower()
         if ans in ("y", "yes"):
@@ -48,7 +56,7 @@ def ask_human(name, args):
             return False
 
 
-def run_task(task, planner, policy, approve="ask", max_steps=12, quiet=False):
+def run_task(task, planner, policy, approve="ask", max_steps=20, quiet=False):  # --- Team 3 loop: step limit above the policy budget
     """
     approve: "ask" (terminal prompt), "auto" (always yes), "deny" (always no)
     Returns the list of history entries for this task.

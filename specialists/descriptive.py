@@ -51,3 +51,14 @@ def trend_by_month(member):
     hi = max(rates, key=rates.get)
     lo = min(rates, key=rates.get)
     return {"member": member, "rate_by_month": rates, "highest_month": hi, "lowest_month": lo}
+
+
+# --- Team 3 descriptive
+@T.tool("consortium_rate_table", "Rows and outcome rate for every member of the consortium, side by side. Aggregates only, no records.",
+        T.obj_schema({}), kind="read")
+def consortium_rate_table():
+    out = []
+    for c in D.world().clients:
+        out.append({"member": c.name, "rows": c.n, "outcome_rate": round(float(c.y_train.mean()), 3)})
+    out.sort(key=lambda r: -r["outcome_rate"])
+    return {"members": out, "highest": out[0]["member"], "lowest": out[-1]["member"]}

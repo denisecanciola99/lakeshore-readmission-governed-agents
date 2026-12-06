@@ -36,3 +36,63 @@ def rank_drivers(member, top_k=5):
     return {"member": member, "rows": c.n,
             "drivers": [{"feature": feats[i], "correlation_with_outcome": round(float(corr[i]), 3)} for i in order],
             "reading": "Compare the sign of a driver across members. A feature that is positive at every member but negative at one is a concept difference: the charter must decide what to do for that member."}
+
+
+# --- Team 3 diagnostic
+def _band(v, cuts):
+    for i, c in enumerate(cuts):
+        if v < c:
+            return i
+    return len(cuts)
+
+
+@T.tool("matched_rate_comparison", "Compare two members' outcome rates within the same age and comorbidity bands, so a gap is not just a different patient mix. Aggregates only.",
+        T.obj_schema({"member_a": ("string", "first member"), "member_b": ("string", "second member")}), kind="analyze")
+def matched_rate_comparison(member_a, member_b):
+    lab = D.label()
+    age_cuts, com_cuts = [65, 80], [2, 4]
+    age_names, com_names = ["under 65", "65 to 79", "80+"], ["0 to 1", "2 to 3", "4+"]
+
+    def cells(name):
+        tot, pos = {}, {}
+        for r in D.member(name).rows:
+            k = (_band(float(r["age"]), age_cuts), _band(float(r["comorbidity_index"]), com_cuts))
+            tot[k] = tot.get(k, 0) + 1
+            pos[k] = pos.get(k, 0) + int(r[lab])
+        return tot, pos
+
+    ta, pa = cells(member_a)
+    tb, pb = cells(member_b)
+    rows, higher, gaps = [], 0, []
+    for k in sorted(set(ta) & set(tb)):
+        if ta[k] < 20 or tb[k] < 20:
+            continue
+        ra, rb = pa[k] / ta[k], pb[k] / tb[k]
+        rows.append({"age": age_names[k[0]], "comorbidity": com_names[k[1]], "rows_a": ta[k], "rows_b": tb[k],
+                     "rate_a": round(ra, 3), "rate_b": round(rb, 3), "gap": round(ra - rb, 3)})
+        higher += ra > rb
+        gaps.append(ra - rb)
+    mean_gap = round(sum(gaps) / len(gaps), 3) if gaps else None
+    return {"member_a": member_a, "member_b": member_b, "bands_compared": len(rows),
+            "bands_where_a_is_higher": higher, "mean_gap_a_minus_b": mean_gap, "bands": rows,
+            "reading": "If A is higher in most bands with the same age and comorbidity, the gap is a base-rate difference, not patient mix."}
+
+
+@T.tool("feature_effect_by_member", "For one feature, its correlation with the outcome at every member, to spot a member where the feature works the opposite way.",
+        T.obj_schema({"feature": ("string", "a feature name from the data card, for example lives_alone")}), kind="analyze")
+def feature_effect_by_member(feature):
+    feats = D.features()
+    if feature not in feats:
+        return {"error": f"{feature} is not a model feature; choose from {feats}"}
+    i = feats.index(feature)
+    out = []
+    for c in D.world().clients:
+        x = c.X_train[:, i] - c.X_train[:, i].mean()
+        y = c.y_train - c.y_train.mean()
+        corr = float((x * y).sum() / (np.sqrt((x ** 2).sum()) * np.sqrt((y ** 2).sum()) + 1e-9))
+        out.append({"member": c.name, "correlation_with_outcome": round(corr, 3)})
+    signs = [1 if r["correlation_with_outcome"] > 0 else -1 for r in out]
+    majority = 1 if sum(signs) >= 0 else -1
+    flipped = [r["member"] for r, s in zip(out, signs) if s != majority]
+    return {"feature": feature, "by_member": out, "flipped_members": flipped,
+            "reading": "A member whose sign differs from the rest has a concept difference: the shared model will get that feature wrong there."}

@@ -195,11 +195,22 @@ def main():
         loc = F.local_only(world)
         cen = F.centralized(world)
         print(f"  {'member':<28} {'local only':>10} {'FedAvg':>10} {'centralized':>12} {'gain':>8}")
+        _rows = []  # --- Team 3 baselines
         for k, c in enumerate(world.clients):
             Xt, yt = world.test_for(k)
             la, fa, ca = M.accuracy(loc[c.name], Xt, yt), M.accuracy(theta, Xt, yt), M.accuracy(cen, Xt, yt)
             print(f"  {c.name:<28} {la:>10.3f} {fa:>10.3f} {ca:>12.3f} {fa - la:>+8.3f}")
+            _rows.append({"member": c.name, "local_only": round(la, 4), "fedavg": round(fa, 4), "centralized": round(ca, 4), "gain": round(fa - la, 4)})  # --- Team 3 baselines
         print(f"  {'overall':<28} {'':>10} {M.accuracy(theta, world.X_test, world.y_test):>10.3f} {M.accuracy(cen, world.X_test, world.y_test):>12.3f}")
+        audit.write_json({"run": run_info.get("run_id"), "charter_version": policy.get("policy_version"), "overall_fedavg": round(M.accuracy(theta, world.X_test, world.y_test), 4), "overall_centralized": round(M.accuracy(cen, world.X_test, world.y_test), 4), "members": _rows}, "federation_baselines.json")  # --- Team 3 baselines
+        _lim = policy.get("max_member_loss_vs_local")  # --- Team 3 baselines: the proposal's charter clause
+        if _lim is not None:
+            _dec = policy.get("fine_tuning_decisions", {})
+            print(f"\n  charter clause: no member may lose more than {_lim} vs local only without a recorded fine-tuning decision")
+            for _r in _rows:
+                if _r["gain"] < -_lim:
+                    _st = ("decision recorded: " + _dec[_r["member"]]) if _r["member"] in _dec else "OPEN: no fine-tuning decision recorded"
+                    print(f"  {_r['member']:<28} loses {-_r['gain']:.3f}   {_st}")
 
     print("\n[stage 5] Evidence")
     export_model(world, policy, theta, history, report)

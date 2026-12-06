@@ -48,3 +48,19 @@ def rank_records_by_risk(member, top_k=5, month=None):
     return {"member": member, "month": month, "considered": len(idx),
             "records": [{"record_id": c.ids[i], "probability": round(float(probs[i]), 3), "band": M.band(float(probs[i]), m["threshold_high_risk"])} for i in top],
             "high_risk_share": round(float((probs[idx] >= m["threshold_high_risk"]).mean()), 3) if idx else None}
+
+
+# --- Team 3 predictive
+@T.tool("federation_baselines", "Per-member accuracy of local-only, FedAvg and centralized models on the neutral set, and the gain from federating. Read from the last run of run_federation.py --baselines.",
+        T.obj_schema({}), kind="read")
+def federation_baselines():
+    import json
+    from pathlib import Path
+    p = Path(__file__).resolve().parents[1] / "artifacts" / "federation_baselines.json"
+    if not p.exists():
+        return {"error": "no baselines yet: run python run_federation.py --baselines"}
+    b = json.loads(p.read_text())
+    m = b["members"]
+    b["largest_gain"] = max(m, key=lambda r: r["gain"])["member"]
+    b["largest_loss"] = min(m, key=lambda r: r["gain"])["member"]
+    return b
