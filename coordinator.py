@@ -38,8 +38,18 @@ def lenses_for(q):
 
 def members_in(q):
     names = [c.name for c in D.world().clients]
-    found = [n for n in names if n.lower() in q.lower()]
-    return sorted(found, key=lambda n: q.lower().index(n.lower()))
+    # --- Team 3 router: SHORT_NAMES so "Harbor" or "Pinecrest" is not silently read as the home member
+    SHORT_NAMES = {"lakeshore": "Lakeshore General", "st brigid": "St. Brigid", "st. brigid": "St. Brigid", "brigid": "St. Brigid",
+                   "riverbend": "Riverbend", "pinecrest": "Pinecrest Rural", "harbor": "Harbor Children's and Adults"}
+    t = q.lower()
+    pos = {}
+    for n in names:
+        if n.lower() in t:
+            pos[n] = t.index(n.lower())
+    for short, full in SHORT_NAMES.items():
+        if full in names and full not in pos and short in t:
+            pos[full] = t.index(short)
+    return sorted(pos, key=lambda n: pos[n])
 
 
 def record_ids_in(q):
