@@ -1,0 +1,5 @@
+Fine-tuning St. Brigid (5 local epochs from the shared model, lr 0.05), neutral rows for this member:
+  local only   0.738
+  FedAvg       0.685   (-0.052 vs local only)
+  fine-tuned   0.718   (+0.033 vs FedAvg, -0.020 vs local only)
+  wrote artifacts/finetune_report.json
