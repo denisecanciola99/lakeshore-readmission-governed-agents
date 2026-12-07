@@ -1,8 +1,8 @@
 {
   "policy_name": "Lakeshore Consortium Analytics Agent Policy",
-  "policy_version": "1.1",
+  "policy_version": "1.2",
   "system": "Lakeshore consortium analytics agent team",
-  "owner": "BANA 690A Team 4: Denise Anciola, Aastha Malhotra, Bear Zelaya, Koyal Vijay Rathod, Zhihao Xia",
+  "owner": "BANA 690A Team 3: Denise Anciola, Aastha Malhotra, Bear Zelaya, Koyal Vijay Rathod, Zhihao Xia",
   "approved_by": "Consortium Steering Committee; governance owner: Denise Anciola",
   "purpose": "Answer descriptive, diagnostic, predictive and prescriptive questions about 30-day readmission across the consortium, and arrange follow-up resources for high-risk discharges at the home member. Decision support only.",
   "allowed_tools": [
@@ -80,5 +80,10 @@
     "log_arguments": true
   },
   "stop_on_violation": true,
-  "expose_tools_to_planner": "all"
+  "expose_tools_to_planner": "all",
+  "change_log": [
+    "1.0 (Nov 16): switched to the Lakeshore consortium; team as owner",
+    "1.1 (Dec 6): allowed nine new tools, five from the team script and four from Bear",
+    "1.2 (Dec 6): added this change log; fixed the team number in the owner line"
+  ]
 }
