@@ -22,7 +22,11 @@
     "matched_rate_comparison",
     "feature_effect_by_member",
     "federation_baselines",
-    "approval_brief"
+    "approval_brief",
+    "top_segments_consortium_wide",
+    "compare_at_same_profile",
+    "calibration_check",
+    "recommend_by_driver"
   ],
   "approval_required": [
     "schedule_followup_call",
@@ -39,7 +43,8 @@
     "flag_chart_for_pharmacist",
     "schedule_followup_call",
     "request_home_visit",
-    "approval_brief"
+    "approval_brief",
+    "recommend_by_driver"
   ],
   "max_tool_calls_per_task": 12,
   "max_records_per_task": 3,
