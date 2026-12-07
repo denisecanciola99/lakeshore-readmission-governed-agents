@@ -15,7 +15,7 @@ Every tool the agents can see, classified (`agent_policy.json`, `specialists/`).
 | calibration_check | predicted vs actual for one member | analyze | No | Uses the coordinator's evaluation rows, aggregate output |
 | predict_record | score one patient | analyze (model) | No, scope limited | Record-level: Lakeshore General only |
 | rank_records_by_risk | list the riskiest patients | analyze (model) | No, scope limited | Record-level: Lakeshore General only, 3 records per task |
-| recommend_action | suggest a step (rule 1, band only) | analyze | No | Suggests, does not act |
+| recommend_action | suggest a step (rule 1: band plus lives alone, mobility, booked follow-up and medications) | analyze | No | Suggests, does not act |
 | recommend_by_driver | suggest a step (rule 2, by driver) | analyze | No | Suggests, does not act; gives the nurse decision material |
 | flag_chart_for_pharmacist | flag a chart | write | No, logged | Low stakes, reversible, recorded |
 | schedule_followup_call | book a nurse call | act | **Yes** | Uses nurse time and contacts a patient |
@@ -24,7 +24,7 @@ Every tool the agents can see, classified (`agent_policy.json`, `specialists/`).
 | export_records | send rows outside | never | Forbidden | Breaks the federation's core promise |
 
 ## Who approves, and what they see
-A Lakeshore General discharge nurse approves calls and home visits. Before the prompt, `recommend_by_driver` produces the decision material: probability, band, the top three drivers with values, the model's accuracy at that hospital, and the action that is never allowed. The prompt shows the tool, the hospital, the patient id and a note such as "risk 0.936 (HIGH)" (`agent/loop.py`). In demo 2 the nurse approved three calls; in our earlier run a rejection stopped the task.
+A Lakeshore General discharge nurse approves calls and home visits. Before the prompt, `recommend_by_driver` produces the decision material: probability, band, the top three drivers with values, the model's accuracy at that hospital, and the action that is never allowed. Before the y/n, the prompt prints three BRIEF lines from `approval_brief` (same rule 2 as the action): the probability and top three drivers, the recommended action and why, and the model's accuracy, policy floor and prohibited uses (`agent/loop.py`). In demo 2 the nurse approved three calls; in our earlier run a rejection stopped the task.
 
 A rejection is written to the audit log as an approval event with outcome "rejected", the action does not run, and the task stops (`stop_on_violation`).
 

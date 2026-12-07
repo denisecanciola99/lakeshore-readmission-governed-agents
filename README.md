@@ -66,7 +66,7 @@ Default model `gpt-4o-mini`; set `OPENAI_MODEL` to another chat model your key c
 
 Members' rows never leave their file; only model updates move. The coordinator uses `neutral_eval.csv` for evaluation only and reports per member. No real data may be added. Keys never in the repo. See the specification for grading.
 
-## Evaluation gate threshold: 1.0 (Team 4's choice)
+## Evaluation gate threshold: 1.0 (Team 3's choice)
 
 We set the gate to 1.0: every gold question must pass.
 

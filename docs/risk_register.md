@@ -1,6 +1,6 @@
 # Risk register
 
-Team 4, Lakeshore Readmission Consortium. Owners are roles; names are in docs/contributions.md.
+Team 3, Lakeshore Readmission Consortium. Owners are roles; names are in docs/contributions.md.
 
 | # | Risk | Likelihood (L/M/H) | Impact (L/M/H) | Owner | Mitigation (which control, where in the repo) | NIST AI RMF function |
 |---|---|---|---|---|---|---|

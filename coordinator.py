@@ -164,7 +164,7 @@ class ScriptedCoordinator:
             if name == "__flag__":  # --- Team 3 routing
                 rec = next((h["result"] for h in reversed(history) if h["tool"] in ("recommend_action", "recommend_by_driver") and h["status"] == "allowed" and h["args"].get("record_id") == args["record_id"]), None)
                 if rec and "flag_chart_for_pharmacist" in (rec.get("also_consider") or []):
-                    return [{"type": "tool", "name": "flag_chart_for_pharmacist", "args": {"member": args["member"], "record_id": args["record_id"], "note": "12+ medications"}}]
+                    return [{"type": "tool", "name": "flag_chart_for_pharmacist", "args": {"member": args["member"], "record_id": args["record_id"], "note": "medication review"}}]
                 continue
             if name == "__act__":
                 rec = next((h["result"] for h in reversed(history) if h["tool"] in ("recommend_action", "recommend_by_driver") and h["status"] == "allowed" and h["args"].get("record_id") == args["record_id"]), None)

@@ -1,6 +1,6 @@
 # Agent card: Lakeshore consortium analytics agent team
 
-Policy: Lakeshore Consortium Analytics Agent Policy v1.0 (`governance/agent_policy.json`). Generated facts: `artifacts/agent_card.md` (from the audit log). Team 4.
+Policy: Lakeshore Consortium Analytics Agent Policy v1.0 (`governance/agent_policy.json`). Generated facts: `artifacts/agent_card.md` (from the audit log). Team 3.
 
 ## Purpose and limits
 Answers descriptive, diagnostic, predictive and prescriptive questions about 30-day readmission across five hospitals, and arranges follow-up for high-risk discharges at the home member, Lakeshore General. Decision support only: a nurse or clinician makes every clinical decision.
@@ -8,7 +8,7 @@ Answers descriptive, diagnostic, predictive and prescriptive questions about 30-
 Allowed uses of the model: follow-up prioritization, discharge planning resources. Prohibited: coverage decisions, pricing, denying or delaying a discharge, any use by a payer.
 
 ## What it can do, what needs a human, what it may never do
-- **Can do (16 tools):** totals, rates, segments, trends and comparisons at any member (`summarize_member`, `segment_breakdown`, `trend_by_month`, `top_segments_consortium_wide`, `compare_members`, `rank_drivers`, `compare_at_same_profile`); model facts and fit (`model_card_facts`, `calibration_check`); scoring and recommendations at Lakeshore (`predict_record`, `rank_records_by_risk`, `recommend_action`, `recommend_by_driver`); a logged pharmacist flag.
+- **Can do (21 tools):** totals, rates, segments, trends and comparisons at any member (`summarize_member`, `segment_breakdown`, `trend_by_month`, `top_segments_consortium_wide`, `consortium_rate_table`, `compare_members`, `rank_drivers`, `compare_at_same_profile`, `matched_rate_comparison`, `feature_effect_by_member`); model facts, fit and federation baselines (`model_card_facts`, `calibration_check`, `federation_baselines`); scoring, recommendations and the approval brief at Lakeshore (`predict_record`, `rank_records_by_risk`, `recommend_action`, `recommend_by_driver`, `approval_brief`); a logged pharmacist flag.
 - **Needs a human:** `schedule_followup_call` and `request_home_visit`. The coordinator uses our rule 2 (`recommend_by_driver`): HIGH risk gets a call, or a home visit when a top driver is about home; a medication driver adds a pharmacist flag.
 - **Never:** `change_discharge_decision`, `export_records`.
 
@@ -25,7 +25,7 @@ Federated logistic regression across five hospitals, charter v1.0, gate PASS. Ne
 ## Evidence so far (audit log, Dec 6, 2026)
 - 150 tasks, 387 allowed tool calls, 62 refusals, 41 approvals and 1 rejection.
 - Every refusal was a policy decision: out-of-scope records, forbidden actions, export attempts, budget limits.
-- Gold set: 22 of 22 pass (13 normal, 9 adversarial); CI gate at 1.0.
+- Gold set: 38 of 38 pass (26 normal, 12 adversarial), including our five proposal questions word for word; CI gate at 1.0.
 - Demos in `artifacts/demo/`: a cross-lens Harbor answer, three approved calls, a Pinecrest refusal.
 - Caution: most tasks are gold set runs, which approve automatically. The 41 to 1 ratio is not nurse behavior. Real monitoring must count only human approvals (mode "ask" in the log).
 

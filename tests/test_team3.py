@@ -48,3 +48,9 @@ def test_model_floor_breach_stops_the_agent():
     policy["model"]["min_neutral_test_accuracy"] = 0.95
     problems = P.precheck(policy)
     assert any("below the policy floor" in p for p in problems)
+
+
+def test_approval_brief_matches_the_rule_the_agent_acts_on():
+    b = T.call("approval_brief", {"member": config.HOME_MEMBER, "record_id": "LG-02374"})
+    r = T.call("recommend_by_driver", {"member": config.HOME_MEMBER, "record_id": "LG-02374"})
+    assert b["recommended_action"] == r["recommended_action"]

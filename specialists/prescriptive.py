@@ -90,14 +90,20 @@ def approval_brief(member, record_id):
     import json as _json
     from pathlib import Path as _Path
     from .predictive import model_card_facts
-    rec = recommend_action(member, record_id)
+    # Combined repo: the brief uses the same rule the coordinator acts on (Bear's rule 2, recommend_by_driver).
+    rec = recommend_by_driver(member, record_id)
     if "error" in rec:
         return rec
+    dm = rec["decision_material"]
+    act = rec["recommended_action"]
+    why = {"request_home_visit": "rule 2: a top driver is about home (lives alone, mobility or facility)",
+           "schedule_followup_call": "rule 2: HIGH risk and no home-related top driver",
+           "flag_chart_for_pharmacist": "rule 2: MEDIUM risk driven by medication"}.get(act, "rule 2: no action at this band")
     card = model_card_facts()
     pol = _json.loads((_Path(__file__).resolve().parents[1] / "governance" / "agent_policy.json").read_text())
-    return {"member": member, "record_id": record_id, "probability": rec["probability"], "band": rec["band"],
-            "top_drivers": [d.get("feature", d) if isinstance(d, dict) else d for d in rec["drivers"][:3]],
-            "recommended_action": rec["recommended_action"], "reason": rec.get("reason"), "also_consider": rec.get("also_consider", []),
+    return {"member": member, "record_id": record_id, "probability": dm["probability"], "band": dm["band"],
+            "top_drivers": [d.get("feature", d) if isinstance(d, dict) else d for d in dm["drivers"][:3]],
+            "recommended_action": act, "reason": why, "also_consider": rec.get("also_consider", []),
             "model_accuracy": card["neutral_test_accuracy"], "gate": card["gate_decision"],
             "policy_floor": pol["model"]["min_neutral_test_accuracy"],
             "prohibited_uses": card["prohibited_uses"] if isinstance(card["prohibited_uses"], str) else ", ".join(card["prohibited_uses"])}
