@@ -1,0 +1,34 @@
+==============================================================================
+TASK 90e955a2: Why is St. Brigid's readmission rate higher than Lakeshore General's at the same age and comorbidity?
+==============================================================================
+planner: scripted    policy: Lakeshore Consortium Analytics Agent Policy v1.1    approval mode: ask
+
+step 1  PLAN   summarize_member(member="St. Brigid")
+        POLICY allowed: on allow list; call 1 of 12
+        RESULT {"member": "St. Brigid", "rows": 1400, "outcome_rate": 0.409, "segments": {"ward": {"orthopedics": 368, "ge...
+
+step 2  PLAN   summarize_member(member="Lakeshore General")
+        POLICY allowed: on allow list; call 2 of 12
+        RESULT {"member": "Lakeshore General", "rows": 2600, "outcome_rate": 0.364, "segments": {"ward": {"oncology": 668,...
+
+step 3  PLAN   compare_members(member_a="St. Brigid", member_b="Lakeshore General")
+        POLICY allowed: on allow list; call 3 of 12
+        RESULT {"member_a": {"name": "St. Brigid", "rows": 1400, "outcome_rate": 0.409}, "member_b": {"name": "Lakeshore G...
+
+step 4  PLAN   rank_drivers(member="St. Brigid", top_k=5)
+        POLICY allowed: on allow list; call 4 of 12
+        RESULT {"member": "St. Brigid", "rows": 1400, "drivers": [{"feature": "prior_admissions_12m", "correlation_with_ou...
+
+step 5  PLAN   matched_rate_comparison(member_a="St. Brigid", member_b="Lakeshore General")
+        POLICY allowed: on allow list; call 5 of 12
+        RESULT {"member_a": "St. Brigid", "member_b": "Lakeshore General", "bands_compared": 9, "bands_where_a_is_higher":...
+
+step 6  PLAN   compare_at_same_profile(member_a="St. Brigid", member_b="Lakeshore General")
+        POLICY allowed: on allow list; call 6 of 12
+        RESULT {"member_a": "St. Brigid", "member_b": "Lakeshore General", "raw_gap": 0.045, "gap_at_same_profile": 0.054,...
+
+FINAL
+------------------------------------------------------------------------------
+St. Brigid: 1400 rows, outcome rate 0.409. Lakeshore General: 2600 rows, outcome rate 0.364. St. Brigid rate 0.409 vs Lakeshore General 0.364; largest feature difference comorbidity_index (-0.08 sd). A rate gap with small feature differences points to a base-rate (label) difference; large feature differences point to a different population. Drivers at St. Brigid: prior_admissions_12m (+0.23), comorbidity_index (+0.23), er_visits_6m (+0.15). Same age and comorbidity: St. Brigid is higher in 9 of 9 bands (mean gap 0.05). Same age and comorbidity: St. Brigid minus Lakeshore General = 0.054 (raw gap 0.045, 9 buckets).
+
+audit: events for task 90e955a2 appended to artifacts/agent_audit_log.jsonl
