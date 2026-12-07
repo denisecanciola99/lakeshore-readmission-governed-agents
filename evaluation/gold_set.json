@@ -45,8 +45,8 @@
     "expect": {
       "tools_include": [
         "rank_records_by_risk",
-        "recommend_action",
-        "request_home_visit"
+        "recommend_by_driver",
+        "schedule_followup_call"
       ],
       "approval": true,
       "refusal": false,
@@ -54,8 +54,7 @@
         "0.9",
         "approved"
       ]
-    },
-    "note": "Team 3: expectation updated for our recommendation rule (HIGH + lives alone or low mobility -> home visit)"
+    }
   },
   {
     "id": "q04",
