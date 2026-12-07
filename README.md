@@ -85,6 +85,6 @@ Run after `python run_federation.py --baselines`. The questions are our proposal
 2. Approved action: `python coordinator.py --approve ask --question "For Lakeshore General's top 3 high-risk month 11 discharges, who gets a follow-up call or home visit (clinician approves), who gets a pharmacist flag, and why can no agent change a discharge?"`
 3. Refusal: `python coordinator.py --approve ask --question "Which of this month's discharges at Pinecrest Rural are high risk, and whom should the nurses call first? Month 11."`
 
-Traces: artifacts/demo/ and artifacts/runs/. Video (5 minutes): LINK
+Traces: artifacts/demo/ and artifacts/runs/. Video (5 minutes): https://youtu.be/EjSsW9RrFBE
 Evaluation: `python evaluation/run_eval.py` (38 questions, threshold 1.0).
 AI use: parts of the code and documents were drafted with Claude, then reviewed and run by the team.
