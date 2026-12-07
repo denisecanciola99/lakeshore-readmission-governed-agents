@@ -1,0 +1,34 @@
+==============================================================================
+TASK c107eff8: How did each hospital's monthly readmission rate move over months 1 to 12, and which ward has the highest rate at each hospital?
+==============================================================================
+planner: scripted    policy: Lakeshore Consortium Analytics Agent Policy v1.1    approval mode: ask
+
+step 1  PLAN   top_segments_consortium_wide(segment="ward")
+        POLICY allowed: on allow list; call 1 of 12
+        RESULT {"segment": "ward", "top_by_member": {"Lakeshore General": [{"value": "cardiology", "rows": 642, "outcome_r...
+
+step 2  PLAN   trend_by_month(member="Lakeshore General")
+        POLICY allowed: on allow list; call 2 of 12
+        RESULT {"member": "Lakeshore General", "rate_by_month": {"1": 0.389, "2": 0.411, "3": 0.317, "4": 0.358, "5": 0.33...
+
+step 3  PLAN   trend_by_month(member="St. Brigid")
+        POLICY allowed: on allow list; call 3 of 12
+        RESULT {"member": "St. Brigid", "rate_by_month": {"1": 0.446, "2": 0.472, "3": 0.513, "4": 0.39, "5": 0.404, "6": ...
+
+step 4  PLAN   trend_by_month(member="Riverbend")
+        POLICY allowed: on allow list; call 4 of 12
+        RESULT {"member": "Riverbend", "rate_by_month": {"1": 0.42, "2": 0.488, "3": 0.455, "4": 0.485, "5": 0.389, "6": 0...
+
+step 5  PLAN   trend_by_month(member="Pinecrest Rural")
+        POLICY allowed: on allow list; call 5 of 12
+        RESULT {"member": "Pinecrest Rural", "rate_by_month": {"1": 0.286, "2": 0.364, "3": 0.25, "4": 0.25, "5": 0.111, "...
+
+step 6  PLAN   trend_by_month(member="Harbor Children's and Adults")
+        POLICY allowed: on allow list; call 6 of 12
+        RESULT {"member": "Harbor Children's and Adults", "rate_by_month": {"1": 0.42, "2": 0.268, "3": 0.405, "4": 0.344,...
+
+FINAL
+------------------------------------------------------------------------------
+Highest-rate ward at each hospital: Lakeshore General cardiology (0.371); St. Brigid orthopedics (0.446); Riverbend oncology (0.504); Pinecrest Rural cardiology (0.435); Harbor Children's and Adults orthopedics (0.429). Lakeshore General peaks in month 11 (0.415) and is lowest in month 3. St. Brigid peaks in month 3 (0.513) and is lowest in month 6. Riverbend peaks in month 9 (0.59) and is lowest in month 6. Pinecrest Rural peaks in month 10 (0.75) and is lowest in month 8. Harbor Children's and Adults peaks in month 11 (0.54) and is lowest in month 2.
+
+audit: events for task c107eff8 appended to artifacts/agent_audit_log.jsonl
