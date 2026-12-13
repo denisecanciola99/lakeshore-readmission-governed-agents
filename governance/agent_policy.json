@@ -13,7 +13,6 @@
     "rank_drivers",
     "model_card_facts",
     "predict_record",
-    "rank_records_by_risk",
     "recommend_action",
     "flag_chart_for_pharmacist",
     "schedule_followup_call",
