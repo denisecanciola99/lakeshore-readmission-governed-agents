@@ -1,0 +1,22 @@
+==============================================================================
+TASK a1198508: Harbor's elderly patients who live alone look safer than elsewhere. Is that real, and should Harbor get its own model?
+==============================================================================
+planner: openai    policy: Lakeshore Consortium Analytics Agent Policy v1.2    approval mode: ask
+
+step 1  PLAN   feature_effect_by_member(feature="lives_alone")
+        POLICY allowed: on allow list; call 1 of 12
+        RESULT {"feature": "lives_alone", "by_member": [{"member": "Lakeshore General", "correlation_with_outcome": 0.107}...
+
+step 1  PLAN   federation_baselines()
+        POLICY allowed: on allow list; call 2 of 12
+        RESULT {"run": "e916560d", "charter_version": "1.2", "overall_fedavg": 0.694, "overall_centralized": 0.7105, "memb...
+
+FINAL
+------------------------------------------------------------------------------
+The analysis shows that Harbor Children's and Adults has a negative correlation (-0.042) with the feature "lives alone," indicating that elderly patients living alone at Harbor are actually at lower risk for readmission compared to other members. This suggests a unique characteristic that may not be accurately captured by a shared model.
+
+Regarding the federated model's performance, Harbor's local model accuracy is 0.7075, which is slightly lower than the centralized model (0.7105) but shows a small loss in the federated average (0.695). Given the distinct behavior of the "lives alone" feature at Harbor, it may be beneficial for Harbor to consider developing its own model to better address its patient population's specific needs.
+
+Next steps could involve discussing the potential for a dedicated model for Harbor with the consortium.
+
+audit: events for task a1198508 appended to artifacts/agent_audit_log.jsonl
