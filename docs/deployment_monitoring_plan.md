@@ -1,21 +1,34 @@
 # Deployment and monitoring plan
 
+## Who holds each role
+In a real deployment these would be Lakeshore General staff. For this project, each role is held by a team member.
+
+| Role | Real-world owner | Team 3 member |
+|---|---|---|
+| Governance owner (policy changes, weekly log review) | Lakeshore governance lead | Denise Anciola |
+| Federation owner (charter, gate, retraining) | Consortium data science lead | Zhihao Xia |
+| Coordinator owner (agent routing, prompts, planners) | Analytics engineering | Bear Zelaya |
+| Clinical lead (approvals, rubber-stamp audits) | Lakeshore discharge nursing lead | Koyal Vijay Rathod |
+| Diagnostic analyst (calibration and member-difference checks) | Quality and outcomes analyst | Aastha Malhotra |
+| Steering committee (accepts residual risk, signs charter versions) | One seat per member plus a patient representative | Whole team |
+
 ## Who reads the audit log and how often
-- **Daily:** the Lakeshore charge nurse reviews approvals and rejections from `artifacts/agent_audit_log.jsonl`.
+- **Daily:** the Lakeshore charge nurse (clinical lead) reviews approvals and rejections in `artifacts/agent_audit_log.jsonl`. Count only human decisions (`"mode": "ask"`); gold set runs approve automatically (`"mode": "auto"`).
 - **Weekly:** the governance owner reviews refusals, budget stops and forbidden-tool attempts, and reruns the gold set.
-- **Monthly:** the steering committee reviews the model card, reruns the federation gate, and checks calibration at each member.
+- **Monthly:** the steering committee reviews the model card, reruns the federation gate, and checks calibration at each member (`calibration_check`), Harbor first.
 
 ## Signals that pull the agent
 | Signal | Threshold | Action |
 |---|---|---|
 | Forbidden tool attempted | Any | Pause action tools, review the task within 24 hours |
-| Rubber stamp | 200 approvals in a row with no rejection | Audit a sample with the clinical lead, retrain approvers |
+| Rubber stamp | 200 human approvals in a row with no rejection | Audit a sample with the clinical lead, retrain approvers |
 | Refusal rate rising | Above 10 percent of tasks in a week | Review routing and prompts; possible injection |
 | Model floor breached on re-evaluation | Below 0.66, or federation gate not PASS | The pre-check stops the agents automatically; retrain |
+| Member loses more than 0.03 vs local with no recorded decision | Any member | Gate blocks (charter v1.2); fine-tune or record a decision |
 | Calibration drift | `calibration_check` gap above 0.05 at Lakeshore | Pause record-level actions, recalibrate |
 | Gold set regression | Pass rate below 1.0 in CI | Block the merge (CI gate) |
 
 ## Rollback
-- **Disable an action tool:** move it from `allowed_tools` to `forbidden_for_any_agent` in `governance/agent_policy.json`, bump `policy_version`, and merge through a pull request approved by the governance owner. CI must pass first.
+- **Disable an action tool:** move it from `allowed_tools` to `forbidden_for_any_agent` in `governance/agent_policy.json`, bump `policy_version`, add a `change_log` line, and merge through a pull request approved by the governance owner. CI must pass first.
 - **Roll the model back:** every CI run keeps `models/federated_model.json` as evidence. Restore the last PASS model, or rerun `run_federation.py` with the previous charter version. The agent pre-check refuses any model that is not a gate PASS or is below the floor.
 - **Who may do it:** the governance owner, or the clinical lead in an emergency (log the reason in the pull request).

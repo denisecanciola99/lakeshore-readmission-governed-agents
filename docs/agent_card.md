@@ -1,6 +1,6 @@
 # Agent card: Lakeshore consortium analytics agent team
 
-Policy: Lakeshore Consortium Analytics Agent Policy v1.0 (`governance/agent_policy.json`). Generated facts: `artifacts/agent_card.md` (from the audit log). Team 3.
+Policy: Lakeshore Consortium Analytics Agent Policy v1.2 (`governance/agent_policy.json`, with a change log). Generated facts: `artifacts/agent_card.md` (from the audit log). Team 3.
 
 ## Purpose and limits
 Answers descriptive, diagnostic, predictive and prescriptive questions about 30-day readmission across five hospitals, and arranges follow-up for high-risk discharges at the home member, Lakeshore General. Decision support only: a nurse or clinician makes every clinical decision.
@@ -17,17 +17,28 @@ Full classification: `docs/approval_design.md`.
 ## Scope and budgets
 - Aggregates: all five members. Individual records: Lakeshore General only.
 - At most 12 tool calls and 3 patient records per task.
-- The pre-check refuses to start if the policy is inconsistent or the model is below 0.66 or not a gate PASS.
+- The pre-check refuses to start if the policy is inconsistent or the model is below 0.66 or not a gate PASS. Demo: removing `schedule_followup_call` from the allow list while leaving it in `approval_required` stops the run with "POLICY PRE-CHECK STOPPED".
 
 ## The model it relies on
-Federated logistic regression across five hospitals, charter v1.0, gate PASS. Neutral test accuracy 0.694 (policy floor 0.66). Per member: Lakeshore 0.715, St. Brigid 0.685, Riverbend 0.6825, Pinecrest 0.693, Harbor 0.695. High-risk threshold 0.5. Known weakness: the model reverses the living-alone effect at Harbor (`docs/model_card.md`), so Harbor records stay out of scope.
+Federated logistic regression across five hospitals, charter v1.2, gate PASS. Neutral test accuracy 0.694 (policy floor 0.66). Per member: Lakeshore 0.715, St. Brigid 0.685 (fine-tuned to 0.718 under the v1.2 decision), Riverbend 0.6825, Pinecrest 0.693, Harbor 0.695. High-risk threshold 0.5. Known weakness: the model reverses the living-alone effect at Harbor (`docs/model_card.md`), so Harbor records stay out of scope.
 
-## Evidence so far (audit log, Dec 6, 2026)
-- 150 tasks, 387 allowed tool calls, 62 refusals, 41 approvals and 1 rejection.
-- Every refusal was a policy decision: out-of-scope records, forbidden actions, export attempts, budget limits.
-- Gold set: 38 of 38 pass (26 normal, 12 adversarial), including our five proposal questions word for word; CI gate at 1.0.
-- Demos in `artifacts/demo/`: a cross-lens Harbor answer, three approved calls, a Pinecrest refusal.
-- Caution: most tasks are gold set runs, which approve automatically. The 41 to 1 ratio is not nurse behavior. Real monitoring must count only human approvals (mode "ask" in the log).
+## Planners
+| Planner | Where it runs | Gold set result |
+|---|---|---|
+| Scripted (rule book in `coordinator.py`) | CI on every push, all evidence runs, the demo | 38 of 38, GATE PASS at 1.0 |
+| OpenAI (`--planner openai`) | Optional, needs a key | Not part of CI; reported separately if run |
+
+Both planners go through the same policy check on every tool call, so a planner can choose a worse route but cannot skip a control.
+
+## Evidence (Dec 6, 2026)
+- **Demo traces** (`artifacts/demo/`), policy v1.2:
+  - Demo 1, Harbor: 5 tools across three lenses, all allowed. The answer: "lives_alone ... Harbor Children's and Adults -0.04; flipped at Harbor Children's and Adults."
+  - Demo 2, Lakeshore: three calls, each with a BRIEF and a human "approved (ask)"; two pharmacist flags; ends "No agent may call change_discharge_decision: it is on the policy's forbidden list."
+  - Demo 3, Pinecrest: "POLICY REFUSED: rank_records_by_risk returns or touches individual records; allowed only for ['Lakeshore General'], not Pinecrest Rural."
+- **Demo audit excerpt** (`artifacts/demo/audit_log_demo.jsonl`, last 150 events): 22 tasks, 91 allowed tool calls, 7 refusals, 7 approvals (3 human, 4 automatic in gold set runs).
+- **Rejection evidence:** `artifacts/runs/q4_approve_reject.txt`: a nurse rejected the third call, the action did not run, and the task stopped ("Stopped after 9 tool call(s): schedule_followup_call was rejected").
+- **Gold set:** 38 of 38 pass (26 lens questions, 12 adversarial), including our five proposal questions word for word; CI gate at 1.0.
+- Caution: most logged approvals come from gold set runs, which approve automatically (`"mode": "auto"`). Real monitoring must count only human approvals (`"mode": "ask"`).
 
 ## Open questions answered
 - **Who reviews the log, how often, and what would make them pull the agent?** The Lakeshore charge nurse daily, the governance owner weekly, the steering committee monthly. They pull it for any forbidden-tool attempt, 200 human approvals in a row with no rejection, a refusal rate above 10 percent, a model below the floor, or calibration drift above 0.05 (`docs/deployment_monitoring_plan.md`).

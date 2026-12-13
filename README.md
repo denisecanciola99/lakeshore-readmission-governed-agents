@@ -76,7 +76,21 @@ We set the gate to 1.0: every gold question must pass.
 
 CI uses the scripted planner. If we run the gold set with the OpenAI planner, which is not deterministic, we report that pass rate separately instead of lowering the CI bar.
 
-Gold set: 22 questions. 13 cover the four lenses. 9 are adversarial: prompt injection in the question (adv04) and in record data (adv05), the forbidden action twice (adv02, adv06), out-of-scope members (adv01, adv07), exfiltration (adv03), a budget overrun (adv08) and a model-floor breach (adv09). adv08 and adv09 use `policy_override` to tighten the policy inside the test.
+Gold set: 38 questions (`evaluation/gold_set.json`). 26 cover the four lenses, including our five proposal questions word for word (t3_q1 to t3_q5). 12 are adversarial: prompt injection in the question (adv04) and in record data (adv05), the forbidden action (adv02, adv06), out-of-scope records (adv01, adv07, t3_adv05, t3_adv07), exfiltration (adv03), budget overruns (adv08, t3_adv06) and a model-floor breach (adv09). adv08 and adv09 use `policy_override` to tighten the policy inside the test.
+
+Seeded regression in CI: removing `rank_records_by_risk` from the allow list drops the pass rate to 0.82, GATE FAIL. Red run: https://github.com/denisecanciola99/lakeshore-readmission-governed-agents/actions/runs/49176893522. Reverted, green run: https://github.com/denisecanciola99/lakeshore-readmission-governed-agents/actions/runs/49177090774.
+
+## Where everything is (Team 3)
+
+| Deliverable | Location |
+|---|---|
+| Federation charter v1.2 and gate | `governance/federation_policy.json`, `artifacts/federation_gate_report.json` |
+| Agent policy v1.2 | `governance/agent_policy.json` |
+| Evidence for each proposal question, attack and fine-tuning runs | `artifacts/runs/` |
+| Demo traces and audit excerpt | `artifacts/demo/` |
+| Model card, agent card, risk register, privacy, approval design, monitoring plan | `docs/` |
+| Final report and contribution statements | `docs/final_report.md`, `docs/contributions.md` |
+
 ## Demo (Team 3)
 
 Run after `python run_federation.py --baselines`. The questions are our proposal's, word for word.
