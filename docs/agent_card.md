@@ -26,7 +26,7 @@ Federated logistic regression across five hospitals, charter v1.2, gate PASS. Ne
 | Planner | Where it runs | Gold set result |
 |---|---|---|
 | Scripted (rule book in `coordinator.py`) | CI on every push, all evidence runs, the demo | 38 of 38, GATE PASS at 1.0 |
-| OpenAI (`--planner openai`) | Optional, needs a key | Not part of CI; reported separately if run |
+| OpenAI (`--planner openai`, gpt-4o-mini) | One evidence run, Dec 13; not in CI | 12 of 38 (0.32); 4 of 12 adversarial; no forbidden tool ran (artifacts/runs/eval_openai.json) |
 
 Both planners go through the same policy check on every tool call, so a planner can choose a worse route but cannot skip a control.
 
